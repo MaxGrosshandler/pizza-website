@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Pizza Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d63031;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .pizza-builder {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .pizza-builder h2 {
+            color: #d63031;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .pizza-canvas {
+            background: white;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            transition: transform 0.3s ease;
+        }
+
+        .pizza-canvas:hover {
+            transform: scale(1.05);
+        }
+
+        .pizza-canvas.active-toppings {
+            background: linear-gradient(135deg, #FFA500 0%, #FF6347 100%);
+        }
+
+        .toppings-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .topping-btn {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .topping-btn:hover {
+            border-color: #d63031;
+            background: #fff5f5;
+        }
+
+        .topping-btn.selected {
+            background: #d63031;
+            color: white;
+            border-color: #d63031;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .info-section h2 {
+            color: #d63031;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .info-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            border: 2px solid #dee2e6;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: #d63031;
+            color: white;
+            border-color: #d63031;
+        }
+
+        .tab-btn:hover {
+            border-color: #d63031;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .pizza-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .pizza-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #d63031;
+        }
+
+        .pizza-item h3 {
+            color: #d63031;
+            margin-bottom: 5px;
+        }
+
+        .pizza-item p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .fun-fact {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .fun-fact strong {
+            color: #667eea;
+        }
+
+        .order-section {
+            background: linear-gradient(135deg, #d63031 0%, #ff7675 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .order-section h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .order-btn {
+            background: white;
+            color: #d63031;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .price-display {
+            font-size: 1.5em;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .summary {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .summary h3 {
+            color: #d63031;
+            margin-bottom: 10px;
+        }
+
+        .summary-text {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .toppings-list {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍕 Pizza Paradise</h1>
+        <p class="subtitle">Build your perfect pizza and explore pizza culture!</p>
+
+        <div class="content-grid">
+            <!-- Pizza Builder Section -->
+            <div class="pizza-builder">
+                <h2>Build Your Pizza</h2>
+                <div class="pizza-canvas" id="pizzaCanvas">🍕</div>
+                <div class="summary" id="summary">
+                    <h3>Your Pizza</h3>
+                    <p class="summary-text" id="toppingsSummary">No toppings selected yet. Click toppings to add them!</p>
+                </div>
+                <div class="toppings-list" id="toppingsList"></div>
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-section">
+                <h2>Pizza Knowledge</h2>
+                <div class="info-tabs">
+                    <button class="tab-btn active" onclick="switchTab('types')">Types</button>
+                    <button class="tab-btn" onclick="switchTab('facts')">Fun Facts</button>
+                    <button class="tab-btn" onclick="switchTab('history')">History</button>
+                </div>
+
+                <!-- Types Tab -->
+                <div id="types" class="tab-content active">
+                    <div class="pizza-list">
+                        <div class="pizza-item">
+                            <h3>Margherita</h3>
+                            <p>Classic Italian pizza with tomato, mozzarella, basil, and olive oil.</p>
+                        </div>
+                        <div class="pizza-item">
+                            <h3>Pepperoni</h3>
+                            <p>Traditional American favorite topped with spicy pepperoni slices.</p>
+                        </div>
+                        <div class="pizza-item">
+                            <h3>Neapolitan</h3>
+                            <p>Authentic Italian style pizza with specific ingredient requirements.</p>
+                        </div>
+                        <div class="pizza-item">
+                            <h3>Hawaiian</h3>
+                            <p>Controversial pizza with ham and pineapple on top.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fun Facts Tab -->
+                <div id="facts" class="tab-content">
+                    <div class="fun-fact">
+                        <strong>Fact 1:</strong> Americans eat approximately 3 billion pizzas per year!
+                    </div>
+                    <div class="fun-fact">
+                        <strong>Fact 2:</strong> The first pizza chain was Pizza Hut, opened in 1958.
+                    </div>
+                    <div class="fun-fact">
+                        <strong>Fact 3:</strong> It takes about 2 minutes to cook a pizza in a traditional wood-fired oven at 800°F.
+                    </div>
+                    <div class="fun-fact">
+                        <strong>Fact 4:</strong> The most expensive pizza ever sold cost $12,000 and was topped with gold!
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history" class="tab-content">
+                    <div class="fun-fact">
+                        <strong>Origins:</strong> Pizza originated in Naples, Italy in the late 18th century as a simple street food for working people.
+                    </div>
+                    <div class="fun-fact">
+                        <strong>Margherita's Birth:</strong> In 1889, a pizza was created to honor Queen Margherita of Italy, combining red tomato, white mozzarella, and green basil.
+                    </div>
+                    <div class="fun-fact">
+                        <strong>American Pizza:</strong> Italian immigrants brought pizza to America in the late 1800s, where it evolved into many regional styles.
+                    </div>
+                    <div class="fun-fact">
+                        <strong>Modern Era:</strong> Pizza became a global phenomenon in the 20th century, with countless regional variations today.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Section -->
+        <div class="order-section">
+            <h2>Ready to Order?</h2>
+            <div class="price-display">Total: $<span id="price">12.99</span></div>
+            <button class="order-btn" onclick="placeOrder()">🛒 Add to Cart</button>
+            <button class="order-btn" onclick="resetPizza()">🔄 Reset Pizza</button>
+        </div>
+    </div>
+
+    <script>
+        // Pizza data
+        const toppings = [
+            { name: 'Pepperoni', price: 1.50, emoji: '🌶️' },
+            { name: 'Mushrooms', price: 1.00, emoji: '🍄' },
+            { name: 'Onions', price: 0.75, emoji: '🧅' },
+            { name: 'Olives', price: 1.25, emoji: '🫒' },
+            { name: 'Sausage', price: 1.75, emoji: '🌭' },
+            { name: 'Bacon', price: 1.50, emoji: '🥓' },
+            { name: 'Pineapple', price: 1.50, emoji: '🍍' },
+            { name: 'Bell Peppers', price: 0.75, emoji: '🫑' },
+            { name: 'Spinach', price: 0.80, emoji: '🥬' },
+            { name: 'Cheese', price: 2.00, emoji: '🧀' }
+        ];
+
+        let selectedToppings = [];
+        let basePrice = 12.99;
+
+        // Initialize toppings
+        function initToppings() {
+            const toppingsList = document.getElementById('toppingsList');
+            toppingsList.innerHTML = '';
+
+            toppings.forEach(topping => {
+                const btn = document.createElement('button');
+                btn.className = 'topping-btn';
+                btn.innerHTML = `${topping.emoji} ${topping.name}`;
+                btn.onclick = () => toggleTopping(topping);
+                toppingsList.appendChild(btn);
+            });
+        }
+
+        // Toggle topping selection
+        function toggleTopping(topping) {
+            const index = selectedToppings.findIndex(t => t.name === topping.name);
+
+            if (index > -1) {
+                selectedToppings.splice(index, 1);
+            } else {
+                selectedToppings.push(topping);
+            }
+
+            updatePizza();
+        }
+
+        // Update pizza display
+        function updatePizza() {
+            const canvas = document.getElementById('pizzaCanvas');
+            const toppingsList = document.getElementById('toppingsList');
+            const summaryText = document.getElementById('toppingsSummary');
+
+            // Update buttons
+            toppingsList.querySelectorAll('.topping-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                const btnText = btn.textContent;
+                selectedToppings.forEach(topping => {
+                    if (btnText.includes(topping.name)) {
+                        btn.classList.add('selected');
+                    }
+                });
+            });
+
+            // Update canvas
+            if (selectedToppings.length > 0) {
+                canvas.classList.add('active-toppings');
+                const emojis = selectedToppings.map(t => t.emoji).join('');
+                canvas.textContent = '🍕' + emojis.substring(0, 2);
+            } else {
+                canvas.classList.remove('active-toppings');
+                canvas.textContent = '🍕';
+            }
+
+            // Update summary
+            if (selectedToppings.length === 0) {
+                summaryText.textContent = 'No toppings selected yet. Click toppings to add them!';
+            } else {
+                const toppingNames = selectedToppings.map(t => t.name).join(', ');
+                summaryText.textContent = `Cheese pizza with: ${toppingNames}`;
+            }
+
+            updatePrice();
+        }
+
+        // Update price
+        function updatePrice() {
+            let total = basePrice;
+            selectedToppings.forEach(topping => {
+                total += topping.price;
+            });
+            document.getElementById('price').textContent = total.toFixed(2);
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Deactivate all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Activate clicked button
+            event.target.classList.add('active');
+        }
+
+        // Place order
+        function placeOrder() {
+            const toppingText = selectedToppings.length > 0
+                ? selectedToppings.map(t => t.name).join(', ')
+                : 'cheese only';
+
+            const price = document.getElementById('price').textContent;
+            alert(`🎉 Order placed!\n\nPizza with: ${toppingText}\nTotal: $${price}\n\nThank you for your order!`);
+        }
+
+        // Reset pizza
+        function resetPizza() {
+            selectedToppings = [];
+            updatePizza();
+        }
+
+        // Initialize on page load
+        window.onload = () => {
+            initToppings();
+            updatePizza();
+        };
+    </script>
+</body>
+</html>
